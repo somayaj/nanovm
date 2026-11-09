@@ -18,18 +18,19 @@ cp .env.example .env         # optional; required for `news` agent
 
 ```bash
 cd /path/to/nanovm
-make fresh          # download Alpine, reset disk, cloud-init seed, start VM
-make status         # wait until "SSH: ok" (can take 1–2 min)
-make deploy-agents  # copy platform/ + agents/ into guest, install nanovm-run
+make fresh
+make status
+make deploy-agents
 ```
 
 ### Use agents on the VM
 
 ```bash
-make vm-list              # list registered agents
-make vm-run AGENT=example # smoke test (no secrets)
-make vm-news              # Slack news (needs SLACK_WEBHOOK_URL in .env)
-make ssh                  # shell on guest; then: nanovm-run run example
+make vm-list
+make vm-run AGENT=example
+make vm-run AGENT=news
+make vm-news
+make ssh
 ```
 
 Inside the VM:
@@ -51,6 +52,8 @@ schedule:
   enabled: true
 ```
 
+The `news` agent runs **every hour on the hour** (`0 * * * *`) in `America/Chicago`.
+
 After editing, run `make deploy-agents` or `make vm-sync-schedules`.
 
 Logs: `/var/log/nanovm/<agent-id>.log`
@@ -58,9 +61,9 @@ Logs: `/var/log/nanovm/<agent-id>.log`
 ### Day-to-day
 
 ```bash
-make up                 # start VM if stopped (regenerates seed.iso)
-make down               # stop QEMU
-make deploy-agents      # after you change agents/ or platform/
+make up
+make down
+make deploy-agents
 ```
 
 ---
@@ -88,6 +91,18 @@ make news               # runs agents/news via platform/nanovm-run on host
 ```
 
 ---
+
+## Hyperlight hybrid (optional)
+
+Run **untrusted Python** on the **Mac** in Hyperlight micro-VMs; **nanovm** stays the cron/agent guest. See [docs/hyperlight-hybrid.md](docs/hyperlight-hybrid.md).
+
+```bash
+make up
+make deploy-agents
+make vm-hyperlight-demo
+```
+
+Set `NANOVM_AUTO_HYPERLIGHT=0` in `.env` to skip auto-starting the bridge.
 
 ## Add a new agent
 

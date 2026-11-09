@@ -1,4 +1,4 @@
-.PHONY: deps image seed up down ssh status clean deploy-agent deploy-agents news vm-list vm-run vm-news vm-sync-schedules reset-disk fresh docker-build docker-up docker-down docker-shell docker-news
+.PHONY: deps image seed up down ssh status clean deploy-agent deploy-agents news vm-list vm-run vm-news vm-sync-schedules reset-disk fresh docker-build docker-up docker-down docker-shell docker-news hyperlight-install hyperlight-bridge vm-hyperlight-demo
 
 ALPINE_IMAGE ?= alpine-3.24.2-aarch64-cloudinit-r2.qcow2
 ARCH ?= aarch64
@@ -28,8 +28,12 @@ seed:
 
 up: image seed
 	@SSH_PORT=$(SSH_PORT) ./scripts/run-vm.sh "$(VM_DIR)" "$(DISK)" "$(SEED)" "$(PIDFILE)" "$(SSH_PORT)"
+	@chmod +x scripts/ensure-hyperlight-bridge.sh
+	@./scripts/ensure-hyperlight-bridge.sh start
 
 down:
+	@chmod +x scripts/ensure-hyperlight-bridge.sh
+	@./scripts/ensure-hyperlight-bridge.sh stop
 	@./scripts/stop-vm.sh "$(PIDFILE)"
 
 ssh:
@@ -67,6 +71,18 @@ vm-sync-schedules:
 		alpine@127.0.0.1 nanovm-run sync-schedules
 
 news: vm-news
+
+hyperlight-install:
+	@chmod +x scripts/install-hyperlight.sh
+	@./scripts/install-hyperlight.sh
+
+hyperlight-bridge:
+	@chmod +x scripts/hyperlight-bridge.py
+	@if [ -f .env ]; then set -a; . ./.env; set +a; fi; \
+		python3 scripts/hyperlight-bridge.py
+
+vm-hyperlight-demo:
+	@$(MAKE) vm-run AGENT=hyperlight-demo
 
 docker-build:
 	docker compose build

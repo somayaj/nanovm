@@ -1,6 +1,12 @@
 .env
+.hyperlight/
 .nanovm/
 *.qcow2
 *.iso
 *.img
 .DS_Store
+# Local job-search agents (manifests, prompts, schedules — deploy from this machine only)
+agents/principal-dev/
+agents/dba-atlanta/
+**/__pycache__/
+*.pyc

@@ -1,5 +1,5 @@
 id: news
-description: Post RSS headlines to Slack (Composer 2.5 when CURSOR_API_KEY is set)
+description: Post CNN + CNBC RSS headlines to Slack (Composer 2.5 when CURSOR_API_KEY is set)
 runtime: bash
 entry: run.sh
 mode: once
@@ -7,10 +7,12 @@ cursor:
   model: composer-2.5
   runtime: cloud
 prompt: |
-  You curate headlines for girdle.slack.com. Lead with a one-line theme for the batch.
+  You curate US headlines for girdle.slack.com from CNN and CNBC RSS sources only.
+  Lead with a one-line theme for the batch.
   Use Slack mrkdwn: *bold* for emphasis, numbered links where URLs exist.
   Keep it scannable; max ~8 items.
 schedule:
+  # Every hour on the hour (5-field cron: min hour dom mon dow)
   cron: "0 * * * *"
   timezone: America/Chicago
   enabled: true

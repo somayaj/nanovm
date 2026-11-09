@@ -5,17 +5,31 @@ from __future__ import annotations
 
 import json
 import os
+import ssl
 import sys
+import time
 import urllib.error
 import urllib.request
 import xml.etree.ElementTree as ET
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
-FEEDS = (
-    "https://feeds.bbci.co.uk/news/world/rss.xml",
-    "https://news.google.com/rss?hl=en-US&gl=US&ceid=US:en",
+FEED_SOURCES: tuple[tuple[str, tuple[str, ...]], ...] = (
+    (
+        "cnn",
+        (
+            "https://rss.cnn.com/rss/cnn_topstories.rss",
+            "https://edition.cnn.com/rss/cnn_topstories.rss",
+        ),
+    ),
+    (
+        "cnbc",
+        ("https://www.cnbc.com/id/100003114/device/rss/rss.html",),
+    ),
 )
+FEEDS = tuple(url for _, urls in FEED_SOURCES for url in urls)
+RSS_ATTEMPTS = 3
+RSS_BACKOFF_SEC = 1.5
 MAX_HEADLINES = 8
 USER_AGENT = "nanovm-agent/1.0"
 
@@ -33,8 +47,14 @@ def tz() -> ZoneInfo:
     return ZoneInfo(name)
 
 
-def fetch_rss(url: str) -> list[tuple[str, str]]:
-    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+def _fetch_rss_once(url: str) -> list[tuple[str, str]]:
+    req = urllib.request.Request(
+        url,
+        headers={
+            "User-Agent": USER_AGENT,
+            "Accept": "application/rss+xml, application/xml, text/xml, */*",
+        },
+    )
     with urllib.request.urlopen(req, timeout=30) as resp:
         raw = resp.read()
     root = ET.fromstring(raw)
@@ -50,21 +70,56 @@ def fetch_rss(url: str) -> list[tuple[str, str]]:
     return items
 
 
+def fetch_rss(url: str) -> list[tuple[str, str]]:
+    last: Exception | None = None
+    for attempt in range(RSS_ATTEMPTS):
+        if attempt:
+            time.sleep(RSS_BACKOFF_SEC * attempt)
+        try:
+            return _fetch_rss_once(url)
+        except (
+            urllib.error.URLError,
+            ssl.SSLError,
+            ET.ParseError,
+            TimeoutError,
+            OSError,
+        ) as exc:
+            last = exc
+    assert last is not None
+    raise last
+
+
+def headlines_for_source(label: str, urls: tuple[str, ...]) -> list[tuple[str, str]]:
+    last: Exception | None = None
+    for url in urls:
+        try:
+            return fetch_rss(url)
+        except (
+            urllib.error.URLError,
+            ssl.SSLError,
+            ET.ParseError,
+            TimeoutError,
+            OSError,
+        ) as exc:
+            last = exc
+            print(f"feed error {label} {url}: {exc}", file=sys.stderr)
+    if last is not None:
+        print(f"feed skipped {label}: all URLs failed", file=sys.stderr)
+    return []
+
+
 def collect_headlines() -> list[tuple[str, str]]:
     seen: set[str] = set()
     out: list[tuple[str, str]] = []
-    for feed in FEEDS:
-        try:
-            for title, link in fetch_rss(feed):
-                key = title.lower()
-                if key in seen:
-                    continue
-                seen.add(key)
-                out.append((title, link))
-                if len(out) >= MAX_HEADLINES:
-                    return out
-        except (urllib.error.URLError, ET.ParseError, TimeoutError) as exc:
-            print(f"feed error {feed}: {exc}", file=sys.stderr)
+    for label, urls in FEED_SOURCES:
+        for title, link in headlines_for_source(label, urls):
+            key = title.lower()
+            if key in seen:
+                continue
+            seen.add(key)
+            out.append((title, link))
+            if len(out) >= MAX_HEADLINES:
+                return out
     return out
 
 

@@ -257,7 +257,29 @@ run_agent() {
   fi
   chmod +x "$entry_path" 2>/dev/null || true
 
+  try_hyperlight() {
+    local dispatch="${NANOVM_ROOT}/agents/common/hyperlight_dispatch.py"
+    [[ "$NANOVM_ROOT" == /opt/nanovm ]] || return 2
+    [[ "${NANOVM_HYPERLIGHT:-1}" == "0" ]] && return 2
+    [[ ! -f "$dispatch" ]] && return 2
+    python3 "$dispatch" "$id" "$@"
+    local rc=$?
+    if [[ "$rc" -eq 0 ]]; then
+      return 0
+    fi
+    if [[ "${NANOVM_HYPERLIGHT_FALLBACK:-1}" != "0" ]]; then
+      echo "hyperlight dispatch failed (exit ${rc}); running in guest" >&2
+      return 2
+    fi
+    return "$rc"
+  }
+
   run_once_body() {
+    local hl_rc=0
+    try_hyperlight "$@" && return 0
+    hl_rc=$?
+    [[ "$hl_rc" -ne 2 ]] && return "$hl_rc"
+
     cd "$dir"
     if [[ -d "${NANOVM_ROOT}/venv/bin" ]]; then
       export PATH="${NANOVM_ROOT}/venv/bin:${PATH}"

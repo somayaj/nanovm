@@ -1,0 +1,7 @@
+id: hyperlight-demo
+description: POST a Python snippet to the Mac Hyperlight bridge (micro-VM on host)
+runtime: bash
+entry: run.sh
+mode: once
+env:
+  - HYPERLIGHT_BRIDGE_URL
