@@ -1,0 +1,8 @@
+-Xms256m
+-Xmx1024m
+-Xss4m
+-XX:+ExitOnOutOfMemoryError
+-jar
+/app/application.jar
+--spring.shell.interactive.enabled=false
+--spring.shell.command.demo=true

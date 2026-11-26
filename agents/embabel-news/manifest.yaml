@@ -1,0 +1,24 @@
+id: embabel-news
+description: Post CNN + CNBC RSS headlines to Slack (Composer when CURSOR_API_KEY is set)
+runtime: bash
+entry: run.sh
+mode: once
+cursor:
+  model: composer-2.5
+  runtime: cloud
+slack:
+  channel: nanovm-news
+prompt: |
+  You curate US headlines for girdle.slack.com from CNN and CNBC RSS sources only.
+  Lead with a one-line theme for the batch.
+  Use Slack mrkdwn: *bold* for emphasis, numbered links where URLs exist.
+  Keep it scannable; max ~8 items.
+schedule:
+  cron: "0 * * * *"
+  timezone: America/Chicago
+  enabled: false
+env:
+  - SLACK_WEBHOOK_URL
+  - NANOVM_TZ
+  - CURSOR_API_KEY
+  - CURSOR_MODEL

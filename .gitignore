@@ -8,5 +8,12 @@
 # Local job-search agents (manifests, prompts, schedules — deploy from this machine only)
 agents/principal-dev/
 agents/dba-atlanta/
+agents/senior-python-atlanta/
+agents/entry-level-bioengineering-jobs/
+agents/entry-level-supply-chain-jobs/
 **/__pycache__/
 *.pyc
+agents/**/.hluk/
+agents/**/native/agent
+agents/**/build/
+agents/**/embabel-project/

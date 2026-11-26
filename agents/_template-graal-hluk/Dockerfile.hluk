@@ -1,0 +1,11 @@
+# Rootfs for hluk: published java userland + Graal native PIE at /agent.
+ARG REGISTRY=ghcr.io/hyperlight-dev/hyperlight-unikraft
+ARG VERSION=0.21.0
+FROM ${REGISTRY}/java:v${VERSION} AS base
+
+FROM scratch AS installer
+COPY --from=base / /rootfs/
+COPY native/agent /rootfs/agent
+
+FROM scratch
+COPY --from=installer / /

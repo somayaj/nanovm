@@ -1,0 +1,16 @@
+manifest_version = 1
+
+[app]
+name = "embabel-gemini"
+
+[rootfs]
+dockerfile = "Dockerfile.hluk"
+
+[run]
+# Do not use /app/run.sh — hluk would read the host copy as a Python script.
+guest_exec = "/usr/local/bin/hl_javadriver"
+scratch_mb = 3072
+warm = false
+
+[run.net]
+all = true

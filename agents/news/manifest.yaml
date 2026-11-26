@@ -6,14 +6,16 @@ mode: once
 cursor:
   model: composer-2.5
   runtime: cloud
+slack:
+  channel: nanovm-news
 prompt: |
   You curate US headlines for girdle.slack.com from CNN and CNBC RSS sources only.
   Lead with a one-line theme for the batch.
   Use Slack mrkdwn: *bold* for emphasis, numbered links where URLs exist.
   Keep it scannable; max ~8 items.
 schedule:
-  # Every hour on the hour (5-field cron: min hour dom mon dow)
-  cron: "0 * * * *"
+  # Every 30 minutes (5-field cron: min hour dom mon dow)
+  cron: "0,30 * * * *"
   timezone: America/Chicago
   enabled: true
 env:

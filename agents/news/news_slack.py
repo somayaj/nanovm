@@ -14,6 +14,16 @@ import xml.etree.ElementTree as ET
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
+try:
+    from agents.common.slack_theme import slack_news_header, webhook_payload
+except ImportError:
+    import pathlib
+
+    _root = pathlib.Path(__file__).resolve().parents[2]
+    if str(_root) not in sys.path:
+        sys.path.insert(0, str(_root))
+    from agents.common.slack_theme import slack_news_header, webhook_payload
+
 # Each tuple is (label, URLs tried in order). CNN often needs alternates / retries.
 FEED_SOURCES: tuple[tuple[str, tuple[str, ...]], ...] = (
     (
@@ -125,7 +135,7 @@ def collect_headlines() -> list[tuple[str, str]]:
 
 
 def slack_post(webhook: str, text: str) -> None:
-    body = json.dumps({"text": text}).encode()
+    body = json.dumps(webhook_payload(text)).encode()
     req = urllib.request.Request(
         webhook,
         data=body,
@@ -138,7 +148,7 @@ def slack_post(webhook: str, text: str) -> None:
 
 def format_message(headlines: list[tuple[str, str]]) -> str:
     now = datetime.now(tz())
-    lines = [f"*Girdle · NanoVM news* — {now.strftime('%A %b %d, %I:%M %p %Z')}"]
+    lines = [slack_news_header(now)]
     if not headlines:
         lines.append("_No headlines fetched (check network or feeds)._")
         return "\n".join(lines)
@@ -154,6 +164,20 @@ def run_once(webhook: str) -> None:
     headlines = collect_headlines()
     slack_post(webhook, format_message(headlines))
     print(f"posted {len(headlines)} headlines")
+    try:
+        from agents.common.fry_summary import write_fry_summary
+    except ImportError:
+        import pathlib
+
+        _root = pathlib.Path(__file__).resolve().parents[2]
+        if str(_root) not in sys.path:
+            sys.path.insert(0, str(_root))
+        from agents.common.fry_summary import write_fry_summary
+    if headlines:
+        top = headlines[0][0]
+        write_fry_summary(f"Headlines out — lead: {top[:120]}")
+    else:
+        write_fry_summary("Headlines run done; feeds were thin this round.")
 
 
 def main() -> None:

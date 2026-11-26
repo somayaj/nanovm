@@ -1,0 +1,8 @@
+# Build Graal native binary; output copied to ./native/agent by scripts/build-hluk-graal-agent.sh
+FROM container-registry.oracle.com/graalvm/native-image:21 AS build
+WORKDIR /src
+COPY src/AgentMain.java .
+RUN native-image -H:+StaticExecutableWithDynamicLibC -O2 -o agent AgentMain
+
+FROM scratch AS export
+COPY --from=build /src/agent /agent

@@ -1,0 +1,16 @@
+manifest_version = 1
+
+[app]
+name = "REPLACE_AGENT_ID"
+
+[rootfs]
+dockerfile = "Dockerfile.hluk"
+
+[run]
+guest_exec = "/agent"
+scratch_mb = 512
+warm = true
+mounts = ["REPLACE_REPO:/nanovm:ro"]
+
+[run.net]
+all = true

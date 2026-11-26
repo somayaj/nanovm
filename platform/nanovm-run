@@ -248,7 +248,12 @@ run_agent() {
 
   load_env_for_agent "$id"
   ensure_cursor_api_key "$id" "$mf" || exit 1
-  check_required_env "$mf" || exit 1
+  # Embabel / Graal hluk runs on the Mac (Hyperlight); keys can live in host .env / Reaper.
+  if [[ "$runtime" =~ ^(embabel|graal-native|hluk-graal)$ ]] && [[ "${NANOVM_HYPERLIGHT:-1}" != "0" ]]; then
+    :
+  else
+    check_required_env "$mf" || exit 1
+  fi
 
   local entry_path="${dir}/${entry}"
   if [[ ! -x "$entry_path" ]] && [[ ! -f "$entry_path" ]]; then

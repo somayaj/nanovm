@@ -1,0 +1,15 @@
+manifest_version = 1
+
+[app]
+name = "REPLACE_AGENT_ID"
+
+[rootfs]
+dockerfile = "Dockerfile.hluk"
+
+[run]
+guest_exec = "/usr/local/bin/hl_javadriver"
+scratch_mb = 1536
+warm = true
+
+[run.net]
+all = true

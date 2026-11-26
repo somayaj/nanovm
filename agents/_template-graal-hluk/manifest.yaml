@@ -1,0 +1,12 @@
+id: REPLACE_AGENT_ID
+description: GraalVM native binary in hluk micro-VM (thin starter agent)
+runtime: graal-native
+entry: run.sh
+mode: once
+schedule:
+  cron: "0 12 * * 1-5"
+  timezone: America/Chicago
+  enabled: false
+env:
+  - OPENAI_API_KEY
+  - SLACK_WEBHOOK_URL

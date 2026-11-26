@@ -35,6 +35,10 @@ def main() -> int:
     for key in (
         "CURSOR_API_KEY",
         "CURSOR_MODEL",
+        "GOOGLE_API_KEY",
+        "GEMINI_API_KEY",
+        "OPENAI_API_KEY",
+        "ANTHROPIC_API_KEY",
         "SLACK_WEBHOOK_URL",
         "SLACK_CHANNEL",
         "NANOVM_TZ",

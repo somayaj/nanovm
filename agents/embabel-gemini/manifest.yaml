@@ -1,0 +1,17 @@
+id: embabel-gemini
+description: Embabel agent in hluk micro-VM (JVM rootfs + Spring Boot jar)
+runtime: embabel
+entry: run.sh
+mode: once
+embabel:
+  template: kotlin
+  shell_command: demo
+prompt: |
+  Describe the user goal your @Agent should achieve when you wire prompt injection
+  from manifest (optional; implement in your Embabel agent code).
+schedule:
+  cron: "0 12 * * 1-5"
+  timezone: America/Chicago
+  enabled: false
+env:
+  - GOOGLE_API_KEY

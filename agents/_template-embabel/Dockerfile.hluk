@@ -1,0 +1,14 @@
+# Embabel Spring Boot jar inside Hyperlight java rootfs (JVM in micro-VM).
+ARG REGISTRY=ghcr.io/hyperlight-dev/hyperlight-unikraft
+ARG VERSION=0.21.0
+FROM ${REGISTRY}/java:v${VERSION} AS base
+
+FROM alpine:3.20 AS pack
+COPY --from=base / /
+COPY build/application.jar /app/application.jar
+COPY rootfs/app/jvm.args /app/jvm.args
+COPY rootfs/app/run.sh /app/run.sh
+RUN chmod 0755 /app/run.sh
+
+FROM scratch
+COPY --from=pack / /

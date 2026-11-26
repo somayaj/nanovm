@@ -69,6 +69,18 @@ def main() -> None:
     text = compose_slack_text(headlines)
     slack_post(webhook, text)
     print(f"posted Composer digest ({len(headlines)} headlines sourced)")
+    try:
+        from agents.common.fry_summary import write_fry_summary
+    except ImportError:
+        import pathlib
+
+        _root = pathlib.Path(__file__).resolve().parents[2]
+        sys.path.insert(0, str(_root))
+        from agents.common.fry_summary import write_fry_summary
+    if headlines:
+        write_fry_summary(f"Composer digest — {len(headlines)} stories, lead: {headlines[0][0][:100]}")
+    else:
+        write_fry_summary("Composer digest posted; no headlines fetched.")
 
 
 if __name__ == "__main__":

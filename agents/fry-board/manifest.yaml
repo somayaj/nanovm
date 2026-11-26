@@ -1,0 +1,15 @@
+id: fry-board
+description: Publish fry agent bus (inbox + KV) to Slack #agent-board
+runtime: bash
+entry: run.sh
+mode: once
+slack:
+  channel: agent-board
+schedule:
+  cron: "*/2 * * * *"
+  timezone: America/Chicago
+  enabled: true
+env:
+  - SLACK_WEBHOOK_URL
+  - NANOVM_TZ
+  - FRY_DATA_DIR

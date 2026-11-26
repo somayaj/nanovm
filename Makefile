@@ -1,4 +1,4 @@
-.PHONY: deps image seed up down ssh status clean deploy-agent deploy-agents news vm-list vm-run vm-news vm-sync-schedules reset-disk fresh docker-build docker-up docker-down docker-shell docker-news hyperlight-install hyperlight-bridge vm-hyperlight-demo
+.PHONY: deps image seed up down ssh status clean deploy-agent deploy-agents deploy-fry vm-fry-get news vm-list vm-run vm-news vm-sync-schedules reset-disk fresh docker-build docker-up docker-down docker-shell docker-news hyperlight-install hyperlight-bridge vm-hyperlight-demo hluk-graal-init hluk-graal-build hluk-embabel-init hluk-embabel-build embabel-gemini-build vm-embabel-gemini sync-gemini-reaper
 
 ALPINE_IMAGE ?= alpine-3.24.2-aarch64-cloudinit-r2.qcow2
 ARCH ?= aarch64
@@ -48,8 +48,16 @@ clean:
 deploy-agent: deploy-agents
 
 deploy-agents:
-	@chmod +x scripts/deploy-agents.sh scripts/install-vm-python-deps.sh platform/nanovm-run agents/*/*.sh
+	@chmod +x scripts/deploy-agents.sh scripts/install-vm-python-deps.sh platform/nanovm-run agents/*/*.sh agents/common/*.sh agents/fry-board/*.py
 	@./scripts/deploy-agents.sh
+
+deploy-fry:
+	@chmod +x scripts/deploy-fry.sh
+	@./scripts/deploy-fry.sh
+
+vm-fry-get:
+	@ssh -p $(SSH_PORT) -i $(VM_DIR)/id_ed25519 -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
+		alpine@127.0.0.1 'fry --data $${FRY_DATA_DIR:-/var/lib/nanovm/fry} get global fry-version || echo "(fry not deployed yet; run make deploy-fry)"'
 
 install-vm-deps:
 	@chmod +x scripts/install-vm-python-deps.sh
@@ -83,6 +91,33 @@ hyperlight-bridge:
 
 vm-hyperlight-demo:
 	@$(MAKE) vm-run AGENT=hyperlight-demo
+
+hluk-graal-init:
+	@chmod +x scripts/init-graal-hluk-agent.sh
+	@./scripts/init-graal-hluk-agent.sh $(AGENT)
+
+hluk-graal-build:
+	@chmod +x scripts/build-hluk-graal-agent.sh
+	@./scripts/build-hluk-graal-agent.sh $(AGENT)
+
+hluk-embabel-init:
+	@chmod +x scripts/init-embabel-agent.sh
+	@./scripts/init-embabel-agent.sh $(AGENT) $(LANG)
+
+hluk-embabel-build:
+	@chmod +x scripts/build-hluk-embabel-agent.sh
+	@./scripts/build-hluk-embabel-agent.sh $(AGENT)
+
+# Embabel + Gemini (default agent embabel-gemini)
+embabel-gemini-build:
+	@$(MAKE) hluk-embabel-build AGENT=embabel-gemini
+
+vm-embabel-gemini:
+	@$(MAKE) vm-run AGENT=embabel-gemini
+
+sync-gemini-reaper:
+	@chmod +x scripts/sync-gemini-key-from-reaper.sh
+	@./scripts/sync-gemini-key-from-reaper.sh
 
 docker-build:
 	docker compose build

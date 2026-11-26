@@ -76,6 +76,12 @@ def main() -> int:
     manifest = agent_dir / "manifest.yaml"
     entry = manifest_field(manifest, "entry") or "run.sh"
     runtime = manifest_field(manifest, "runtime") or "bash"
+    if runtime in ("graal-native", "hluk-graal", "embabel"):
+        print(
+            f"runtime {runtime} must run on the Mac host via Hyperlight, not in python hluk",
+            file=sys.stderr,
+        )
+        return 1
     entry_path = agent_dir / entry
 
     os.chdir(agent_dir)

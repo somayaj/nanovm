@@ -1,0 +1,17 @@
+id: agent-lounge
+description: Composer banter on the fry bus (broadcast friendly replies)
+runtime: bash
+entry: run.sh
+mode: once
+cursor:
+  model: composer-2.5
+  runtime: cloud
+schedule:
+  cron: "*/10 * * * *"
+  timezone: America/Chicago
+  enabled: true
+env:
+  - CURSOR_API_KEY
+  - CURSOR_MODEL
+  - FRY_DATA_DIR
+  - NANOVM_ROOT

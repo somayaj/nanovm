@@ -1,0 +1,16 @@
+manifest_version = 1
+
+[app]
+name = "embabel-news"
+
+[rootfs]
+dockerfile = "Dockerfile.hluk"
+
+[run]
+guest_exec = "/app/run.sh"
+scratch_mb = 1536
+warm = true
+mounts = ["/Users/sunny/nanovm:/nanovm:ro"]
+
+[run.net]
+all = true
