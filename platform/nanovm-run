@@ -92,6 +92,11 @@ ensure_cursor_api_key() {
   manifest_has_cursor "$mf" || return 0
   export CURSOR_MODEL="${CURSOR_MODEL:-$(cursor_model_from_manifest "$mf")}"
   export CURSOR_MODEL="${CURSOR_MODEL:-composer-2.5}"
+  # Fry lounge calls Nexus by default. NANOVM_FRY_NEXUS=0 keeps the Cursor key required.
+  if [[ "$id" == "agent-lounge" && "${NANOVM_FRY_NEXUS:-1}" != "0" && -n "${NEXUS_API_KEY:-}" ]]; then
+    export NEXUS_MODEL="${NEXUS_MODEL:-nexus/auto}"
+    return 0
+  fi
   if [[ -n "${CURSOR_API_KEY:-}" ]]; then
     return 0
   fi

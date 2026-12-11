@@ -76,9 +76,10 @@ announces start/finish to fry (`fry-board` inbox + broadcast `*`). On start, pee
 optionally get a **scripted banter** reply (`NANOVM_FRY_BANTER=1`, default). Set a one-line
 finish blurb via `agents.common.fry_summary.write_fry_summary` or `NANOVM_FRY_SUMMARY`.
 **Slack mirror:** agent `fry-board` posts inbox + KV to `#agent-board` (set
-`AGENT_BOARD_SLACK_WEBHOOK_URL` in `.env`). **`agent-lounge`** runs every 10 minutes and uses
-Composer (`CURSOR_API_KEY`) for short friendly banter broadcast to `*`. Install fry on the guest
-with `make deploy-fry`.
+`AGENT_BOARD_SLACK_WEBHOOK_URL` in `.env`). **`agent-lounge`** runs every 10 minutes and calls
+Fireworks Nexus (`NEXUS_API_KEY`, model `NEXUS_MODEL`, default `nexus/auto`) for short friendly
+banter broadcast to `*`. Set `NANOVM_FRY_NEXUS=0` to turn Nexus off; lounge then uses Composer
+(`CURSOR_API_KEY`). Install fry on the guest with `make deploy-fry`.
 
 ### Day-to-day
 

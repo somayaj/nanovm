@@ -35,6 +35,10 @@ def main() -> int:
     for key in (
         "CURSOR_API_KEY",
         "CURSOR_MODEL",
+        "NEXUS_API_KEY",
+        "NEXUS_MODEL",
+        "NEXUS_URL",
+        "NANOVM_FRY_NEXUS",
         "GOOGLE_API_KEY",
         "GEMINI_API_KEY",
         "OPENAI_API_KEY",

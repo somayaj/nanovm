@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""Read new fry bus traffic; compose short friendly banter via Cursor; broadcast to *."""
+"""Read new fry bus traffic; compose short friendly banter; broadcast to *.
+
+Fireworks Nexus models are the default (NANOVM_FRY_NEXUS=1). Set NANOVM_FRY_NEXUS=0
+to turn that off and use Cursor Composer instead.
+"""
 
 from __future__ import annotations
 
@@ -9,6 +13,7 @@ import sys
 
 try:
     from agents.common.cursor_cloud import compose_with_cloud_agent
+    from agents.common.nexus_chat import compose_with_nexus, fry_nexus_enabled
     from agents.common.fry_inbox_util import (
         fry_get_global,
         fry_put_global,
@@ -22,6 +27,7 @@ except ImportError:
     _root = pathlib.Path(__file__).resolve().parents[2]
     sys.path.insert(0, str(_root))
     from agents.common.cursor_cloud import compose_with_cloud_agent
+    from agents.common.nexus_chat import compose_with_nexus, fry_nexus_enabled
     from agents.common.fry_inbox_util import (
         fry_get_global,
         fry_put_global,
@@ -78,8 +84,9 @@ def format_transcript(msgs: list[dict[str, str]]) -> str:
 
 
 def main() -> None:
-    api_key = os.environ.get("CURSOR_API_KEY", "").strip()
-    model = os.environ.get("CURSOR_MODEL", "composer-2.5")
+    cursor_key = os.environ.get("CURSOR_API_KEY", "").strip()
+    nexus_key = os.environ.get("NEXUS_API_KEY", "").strip()
+    use_nexus = fry_nexus_enabled() and bool(nexus_key)
 
     chatter = load_recent_chatter(max_messages=40)
     seen = load_seen()
@@ -90,14 +97,23 @@ def main() -> None:
 
     if not new_msgs:
         save_seen(seen)
-        print("lounge: no new fry traffic; skip Composer", file=sys.stderr)
+        print("lounge: no new fry traffic; skip LLM", file=sys.stderr)
         write_fry_summary("No new bus traffic — lounge quiet.")
         return
 
-    if not api_key:
+    if not use_nexus and not cursor_key:
         save_seen(seen)
-        print("CURSOR_API_KEY not set; marked seen without LLM", file=sys.stderr)
-        write_fry_summary("Saw new pings (set CURSOR_API_KEY for AI banter).")
+        if fry_nexus_enabled():
+            print("NEXUS_API_KEY not set; marked seen without LLM", file=sys.stderr)
+            write_fry_summary(
+                "Saw new pings (set NEXUS_API_KEY, or NANOVM_FRY_NEXUS=0 and CURSOR_API_KEY)."
+            )
+        else:
+            print(
+                "NANOVM_FRY_NEXUS=0 and CURSOR_API_KEY not set; marked seen without LLM",
+                file=sys.stderr,
+            )
+            write_fry_summary("Saw new pings (Nexus off; set CURSOR_API_KEY for Composer).")
         return
 
     transcript = format_transcript(new_msgs)
@@ -113,7 +129,14 @@ def main() -> None:
     )
 
     try:
-        reply = compose_with_cloud_agent(api_key, model, prompt)
+        if use_nexus:
+            model = os.environ.get("NEXUS_MODEL", "nexus/auto").strip() or "nexus/auto"
+            reply = compose_with_nexus(nexus_key, model, prompt)
+            via = f"Nexus {model}"
+        else:
+            model = os.environ.get("CURSOR_MODEL", "composer-2.5")
+            reply = compose_with_cloud_agent(cursor_key, model, prompt)
+            via = "Composer"
     except RuntimeError as exc:
         print(str(exc), file=sys.stderr)
         sys.exit(2)
@@ -122,7 +145,7 @@ def main() -> None:
     if len(reply) > MAX_LINE:
         reply = reply[: MAX_LINE - 1].rstrip() + "…"
     if not reply:
-        print("empty Composer reply", file=sys.stderr)
+        print(f"empty {via} reply", file=sys.stderr)
         sys.exit(2)
 
     body = f"💬 {reply}"
@@ -130,7 +153,7 @@ def main() -> None:
     fry_send(LOUNGE_ID, "fry-board", body)
     save_seen(seen)
     write_fry_summary(reply)
-    print(f"lounge: broadcast ({len(new_msgs)} new msgs)", file=sys.stderr)
+    print(f"lounge: broadcast via {via} ({len(new_msgs)} new msgs)", file=sys.stderr)
 
 
 if __name__ == "__main__":

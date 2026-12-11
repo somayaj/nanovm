@@ -1,5 +1,5 @@
 id: agent-lounge
-description: Composer banter on the fry bus (broadcast friendly replies)
+description: Nexus model banter on the fry bus (NANOVM_FRY_NEXUS=0 uses Composer)
 runtime: bash
 entry: run.sh
 mode: once
@@ -11,7 +11,6 @@ schedule:
   timezone: America/Chicago
   enabled: true
 env:
-  - CURSOR_API_KEY
   - CURSOR_MODEL
   - FRY_DATA_DIR
   - NANOVM_ROOT

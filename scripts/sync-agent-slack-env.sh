@@ -28,6 +28,8 @@ SUPPLY_CHAIN_JOBS_WEBHOOK="${SUPPLY_CHAIN_JOBS_SLACK_WEBHOOK_URL:-}"
 AGENT_BOARD_WEBHOOK="${AGENT_BOARD_SLACK_WEBHOOK_URL:-}"
 GLOBAL_SLACK_WEBHOOK="${SLACK_WEBHOOK_URL:-}"
 CURSOR_MODEL="${CURSOR_MODEL:-composer-2.5}"
+NANOVM_FRY_NEXUS="${NANOVM_FRY_NEXUS:-1}"
+NEXUS_MODEL="${NEXUS_MODEL:-nexus/auto}"
 NANOVM_ALERT_EMAIL="${NANOVM_ALERT_EMAIL:-coderbean49@gmail.com}"
 SMTP_HOST="${SMTP_HOST:-smtp.gmail.com}"
 SMTP_PORT="${SMTP_PORT:-587}"
@@ -45,6 +47,10 @@ SMTP_FROM="${SMTP_FROM:-${SMTP_USER:-coderbean49@gmail.com}}"
   GLOBAL_SLACK_WEBHOOK="$GLOBAL_SLACK_WEBHOOK" \
   CURSOR_API_KEY="${CURSOR_API_KEY:-}" \
   CURSOR_MODEL="$CURSOR_MODEL" \
+  NANOVM_FRY_NEXUS="$NANOVM_FRY_NEXUS" \
+  NEXUS_API_KEY="${NEXUS_API_KEY:-}" \
+  NEXUS_MODEL="$NEXUS_MODEL" \
+  NEXUS_URL="${NEXUS_URL:-}" \
   NANOVM_ALERT_EMAIL="$NANOVM_ALERT_EMAIL" \
   SMTP_HOST="$SMTP_HOST" \
   SMTP_PORT="$SMTP_PORT" \
@@ -173,6 +179,19 @@ for id in "${CURSOR_AGENT_IDS[@]}"; do
     echo "cursor env: ${id}"
   fi
 done
+
+envf="$AGENT_ENV_DIR/agent-lounge.env"
+touch "$envf"
+chown alpine:alpine "$envf" 2>/dev/null || true
+_MERGE_VAL="${NANOVM_FRY_NEXUS:-1}" merge_kv "$envf" NANOVM_FRY_NEXUS
+if [[ -n "${NEXUS_API_KEY:-}" ]]; then
+  _MERGE_VAL="$NEXUS_API_KEY" merge_kv "$envf" NEXUS_API_KEY
+  _MERGE_VAL="${NEXUS_MODEL:-nexus/auto}" merge_kv "$envf" NEXUS_MODEL
+  echo "nexus env: agent-lounge (NANOVM_FRY_NEXUS=${NANOVM_FRY_NEXUS:-1})"
+fi
+if [[ -n "${NEXUS_URL:-}" ]]; then
+  _MERGE_VAL="$NEXUS_URL" merge_kv "$envf" NEXUS_URL
+fi
 
 # Email + SMTP only for local job agents (not news or global agent.env)
 for id in "${JOB_AGENT_IDS[@]}"; do
